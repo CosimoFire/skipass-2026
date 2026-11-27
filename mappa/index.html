@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prezzi degli skipass 2026-2027 – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+.land{fill:color-mix(in srgb,var(--grey-5) 45%,var(--bg));stroke:var(--grey-4);stroke-width:.6}
+.reg{fill:var(--tip-bg);stroke:var(--grey-5);stroke-width:.7}
+.r-chart text.country{font-size:10px;font-weight:600;letter-spacing:.12em;fill:var(--ink-2)}
+.dot{stroke:var(--ink);stroke-width:.7}
+.ring{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:2.5 2;pointer-events:none}
+.lead{stroke:var(--ink-2);stroke-width:.6}
+.leg{margin:20px 0 0;max-width:340px;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.leg b{display:block;color:var(--ink);font-weight:600;margin-bottom:6px}
+.leg i{display:block;height:10px;border-radius:2px;background:linear-gradient(90deg,var(--blue-5),var(--blue-4),var(--blue-3),var(--blue-2),var(--blue-1))}
+.leg div{position:relative;height:18px;margin-top:4px}
+.leg div span{position:absolute;transform:translateX(-50%)}
+.leg div span:first-child{transform:none}.leg div span:last-child{transform:translateX(-100%)}
+.sw--multi{border-radius:50%;border:1.5px dashed var(--ink)}
+.zoom-h{font-size:14px;font-weight:600;margin:18px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 0}
+.chips button{font:500 12px/1 var(--sans);color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:2px;padding:8px 10px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.chips button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sum{font-size:13px;line-height:1.45;margin:10px 0 0;min-height:19px}
+.lead,.ring{transition:opacity 180ms ease}
+.r-tip{min-width:200px;max-width:260px}
+.r-tip__row span,.r-tip__row b{white-space:nowrap}
+</style>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title">I prezzi del giornaliero</h1>
+    <p class="r-sub">Prezzo pieno del giornaliero per adulti in alta stagione 2026-2027, in euro. Località di Alpi e Prealpi italiane</p>
+  </header>
+  <div class="chips" id="chips" role="group" aria-label="Filtra per regione"></div>
+  <p class="sum" id="sum" aria-live="polite"></p>
+  <div class="leg" id="leg"><b>Dal meno caro al più caro (euro)</b><i></i><div></div></div>
+  <figure class="r-chart" id="chart" style="margin-top:12px"></figure>
+  <div class="r-key"><span><i class="sw sw--multi"></i>Skipass che copre più comprensori: posizione indicativa</span></div>
+  <p class="r-note" id="note"></p>
+  <footer class="r-foot"><span>Fonte: Altroconsumo, prezzi rilevati il 4 novembre 2026</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar, host=document.getElementById("chart");
+function eur(v){return R.fmt(v,v%1?2:0);}
+Promise.all([R.loadCSV("../data/skipass.csv"),d3.json("../data/confini.geojson")]).then(function(res){
+  var all=res[0].map(function(r){var n=r["Area sciistica"];return{reg:r.Regione,name:n.replace("4 Valli - Bormio skipass","Bormio").replace(/ - (Slovenia|Austria|Francia)$/,"").replace("Sankt Moritz - Svizzera","Sankt Moritz"),
+    p0:R.num(r["Prezzo 2025/26"]),p:R.num(r["Prezzo 2026/27"]),v:R.num(r["Variazione %"]),lat:R.num(r.Lat),lon:R.num(r.Lon),
+    multi:/più comprensori/.test(r.Nota)};});
+  var data=all.filter(function(d){return d.lat!=null;}), off=all.filter(function(d){return d.lat==null;});
+  var ext=d3.extent(all,function(d){return d.p;});
+  var min=data.reduce(function(a,b){return b.p<a.p?b:a;}), max=data.reduce(function(a,b){return b.p>a.p?b:a;});
+  function color(v){var t=(v-ext[0])/(ext[1]-ext[0])*4,i=Math.min(3,Math.floor(t)),f=Math.round((t-i)*100);
+    return "color-mix(in srgb,var(--blue-"+(4-i)+") "+f+"%,var(--blue-"+(5-i)+"))";}
+  d3.select("#leg div").selectAll("span").data([ext[0],50,65,75,ext[1]]).join("span")
+    .style("left",function(v){return (v-ext[0])/(ext[1]-ext[0])*100+"%";}).text(eur);
+  d3.select("#note").text((off.length?"Non in mappa: "+off.map(function(d){return d.name+" ("+eur(d.p)+" euro), voce senza una località identificabile";}).join("; ")+". ":"")+"Il prezzo massimo, "+eur(max.p)+" euro, vale per Madonna di Campiglio, Superskirama Dolomiti Adamello-Brenta e Dolomiti Superski. Escluso l'Appennino, le cui tariffe non erano ancora pubblicate.");
+  var land=res[1].features.filter(function(f){return f.properties.k==="stato"&&f.properties.n!=="Italy";});
+  var ita=res[1].features.filter(function(f){return f.properties.k==="regione";});
+  var tip=R.tooltip(host);
+  var dots=[], sel=null;
+  function off_(n){return sel!==null&&n.d.reg!==sel;}
+  function clear(){dots.forEach(function(s){s.classed("is-dimmed",off_);});d3.select(host).selectAll(".lead,.ring").style("opacity",function(n){return off_(n)?.28:1;});}
+  var regs=Array.from(new Set(all.map(function(d){return d.reg;})));
+  function summary(){
+    var l=all.filter(function(d){return sel===null||d.reg===sel;}), e=d3.extent(l,function(d){return d.p;});
+    d3.select("#sum").text((sel||"Alpi italiane")+": "+l.length+" località, "+(e[0]===e[1]?"giornaliero a "+eur(e[0])+" euro":"giornaliero da "+eur(e[0])+" a "+eur(e[1])+" euro")+", media "+R.fmt(d3.mean(l,function(d){return d.p;}),2)+" euro");
+    R.scheduleHeight();
+  }
+  d3.select("#chips").selectAll("button").data([null].concat(regs)).join("button").attr("type","button")
+    .text(function(g){return g||"Tutte";}).attr("aria-pressed",function(g){return g===sel;})
+    .on("click",function(ev,g){sel=g;d3.selectAll("#chips button").attr("aria-pressed",function(k){return k===sel;});tip.hide();clear();summary();});
+  summary();
+  R.dismissOutside(host,function(){tip.hide();clear();});
+
+  R.responsive(host,function(W,phase){
+    var narrow=R.isNarrow(W);
+    d3.select(host).selectAll("svg,.zoom-h").remove();
+    dots=[]; tip.hide();
+    function panel(id,list,H,pad,r,main){
+      var proj=d3.geoMercator().fitExtent(pad,{type:"MultiPoint",coordinates:list.map(function(d){return[d.lon,d.lat];})});
+      var path=d3.geoPath(proj);
+      var svg=d3.select(host).insert("svg",".r-tip").attr("width",W).attr("height",H).attr("role","img")
+        .attr("aria-label","Mappa dei prezzi del giornaliero: dal minimo di "+eur(min.p)+" euro a "+min.name+" al massimo di "+eur(max.p)+" euro a "+max.name+".");
+      svg.append("title").text("Prezzi del giornaliero 2026-2027 per località");
+      svg.append("clipPath").attr("id",id).append("rect").attr("width",W).attr("height",H).attr("rx",2);
+      var g=svg.append("g").attr("clip-path","url(#"+id+")");
+      g.append("g").selectAll("path").data(land).join("path").attr("class","land").attr("d",path);
+      g.append("g").selectAll("path").data(ita).join("path").attr("class","reg").attr("d",path);
+      var nodes=data.map(function(d){var p=proj([d.lon,d.lat]);return{d:d,ax:p[0],ay:p[1],x:p[0],y:p[1]};})
+        .filter(function(n){return n.ax>r&&n.ax<W-r&&n.ay>r&&n.ay<H-r;});
+      d3.forceSimulation(nodes).force("x",d3.forceX(function(n){return n.ax;}).strength(.35))
+        .force("y",d3.forceY(function(n){return n.ay;}).strength(.35))
+        .force("c",d3.forceCollide(function(n){return r+(n.d.multi?2.8:.9);}).iterations(4)).stop().tick(300);
+      if(main) [["FRANCIA",6.3,45.35],["SVIZZERA",8.7,46.75],["AUSTRIA",12.85,46.85],["SLOVENIA",14.1,46.15]].forEach(function(c){
+        var p=proj([c[1],c[2]]); if(p[0]>30&&p[0]<W-30&&p[1]>10&&p[1]<H-4) g.append("text").attr("class","country").attr("x",p[0]).attr("y",p[1]).attr("text-anchor","middle").text(c[0]);});
+      var moved=nodes.filter(function(n){return Math.hypot(n.x-n.ax,n.y-n.ay)>r*.8;});
+      g.selectAll(".lead").data(moved).join("line").attr("class","lead").attr("x1",function(n){return n.ax;}).attr("y1",function(n){return n.ay;}).attr("x2",function(n){return n.x;}).attr("y2",function(n){return n.y;});
+      var c=g.append("g").selectAll("circle").data(nodes).join("circle")
+        .attr("class",function(n){return"mark dot";})
+        .attr("cx",function(n){return n.x;}).attr("cy",function(n){return n.y;})
+        .style("fill",function(n){return color(n.d.p);});
+      R.enter(c,phase,function(s){s.attr("r",0);},function(s){s.attr("r",r);});
+      dots.push(c);
+      g.append("g").selectAll("circle").data(nodes.filter(function(n){return n.d.multi;})).join("circle").attr("class","ring").attr("cx",function(n){return n.x;}).attr("cy",function(n){return n.y;}).attr("r",r+2.5);
+      if(main&&!narrow){
+        [[min,"Il meno caro"],[max,"Tra i più cari"]].forEach(function(a){
+          var n=nodes.find(function(n){return n.d===a[0];}), top=a[0]===max;
+          var tx=top?n.x:n.x+46, ty=top?Math.max(24,n.y-100):Math.min(H-26,n.y+70);
+          var an=g.append("g").attr("class","anno").style("pointer-events","none");
+          an.append("path").attr("d","M"+n.x+","+(n.y+(top?-r:r))+"L"+tx+","+(top?ty+22:ty-14));
+          var t=an.append("text").attr("x",tx).attr("y",ty).attr("text-anchor","middle");
+          t.append("tspan").attr("class","em").text(a[0].name+", "+eur(a[0].p)+" €");
+          t.append("tspan").attr("x",tx).attr("dy",16).text(a[1]);
+        });
+      }
+      clear();
+      var delaunay=d3.Delaunay.from(nodes,function(n){return n.x;},function(n){return n.y;});
+      function move(ev){
+        var m=d3.pointer(ev,svg.node()), n=nodes[delaunay.find(m[0],m[1])];
+        if(n&&off_(n)) n=null;
+        if(!n||Math.hypot(n.x-m[0],n.y-m[1])>22){tip.hide();clear();return;}
+        clear(); c.classed("is-dimmed",function(k){return k!==n;});
+        var d=n.d, nd="non disponibile";
+        var rows=[["Prezzo 2025/2026",d.p0!=null?eur(d.p0)+" €":nd],["Prezzo 2026/2027",eur(d.p)+" €"],["Rincaro annuale",d.v!=null?(d.v>0?"+":"")+R.fmt(d.v,1)+"%":nd]];
+        var b=svg.node().getBoundingClientRect(),h=host.getBoundingClientRect();
+        tip.show(R.tipHTML({title:d.name,rows:rows,note:d.reg+(d.multi?". Skipass su più comprensori":"")}),n.x+b.left-h.left,n.y+b.top-h.top);
+      }
+      svg.on("pointermove",move).on("pointerdown",move).on("pointerleave",function(ev){if(ev.pointerType!=="touch"){tip.hide();clear();}});
+    }
+    if(!narrow) panel("c0",data,470,[[44,80],[W-30,430]],7,true);
+    else{
+      panel("c0",data,Math.round(W*.66),[[16,24],[W-16,W*.66-20]],4.5,true);
+      [["Zoom: Valle d'Aosta e dintorni",function(d){return d.lon<8.2&&d.lat>45.5;}],
+       ["Zoom: dalla Lombardia alle Dolomiti",function(d){return d.lon>9.9&&d.lon<12.5;}]].forEach(function(z,i){
+        d3.select(host).insert("div",".r-tip").attr("class","zoom-h").text(z[0]);
+        panel("c"+(i+1),data.filter(z[1]),250,[[30,26],[W-30,224]],7,false);
+      });
+    }
+  });
+}).catch(function(e){R.fail(host,e);});
+})();
+</script>
+</body>
+</html>

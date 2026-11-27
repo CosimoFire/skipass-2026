@@ -1,0 +1,33 @@
+﻿Regione;Area sciistica;Prezzo 2025/26;Prezzo 2026/27;Variazione %;Variazione Altroconsumo;Lat;Lon;Nota
+Friuli-Venezia Giulia;Piancavallo;44,00;55,00;25,0;25%;46,108;12,520;
+Friuli-Venezia Giulia;Sella Nevea;44,00;55,00;25,0;25%;46,390;13,475;
+Friuli-Venezia Giulia;Zoncolan;44,00;55,00;25,0;25%;46,503;12,925;
+Friuli-Venezia Giulia;Tarvisio;44,00;55,00;25,0;25%;46,505;13,585;
+Lombardia;Chiesa Valmalenco;58,00;59,00;1,7;1,7%;46,266;9,850;
+Lombardia;Madesimo Valchiavenna;57,00;59,00;3,5;3,5%;46,437;9,353;
+Lombardia;4 Valli - Bormio skipass;60,00;65,00;8,3;8,3%;46,468;10,370;
+Lombardia;Adamello;68,00;70,00;2,9;25%;46,259;10,510;Altroconsumo indica +25%, ma i due prezzi danno +2,9%
+Lombardia;Livigno;71,00;74,50;4,9;4,9%;46,538;10,135;
+Piemonte;Limone;48,00;48,00;0,0;0%;44,201;7,576;
+Piemonte;Bardonecchia;49,00;52,00;6,1;6,1%;45,078;6,705;
+Piemonte;Via Lattea;56,50;60,00;6,2;6,2%;44,958;6,879;
+Trentino-Alto Adige;Solda all'Ortles;60,00;63,00;5,0;5%;46,526;10,595;
+Trentino-Alto Adige;Val di Fassa/Carezza;76,00;79,00;3,9;3,9%;46,430;11,690;
+Trentino-Alto Adige;Valle Silver;76,00;79,00;3,9;3,9%;;;Località non identificabile: non posizionata sulla mappa
+Trentino-Alto Adige;Alta Badia;80,00;83,00;3,8;3,8%;46,575;11,880;
+Trentino-Alto Adige;Alta Pusteria - Tre Cime;80,00;83,00;3,8;3,8%;46,700;12,350;
+Trentino-Alto Adige;Plan de Corones Kronplatz;80,00;83,00;3,8;3,8%;46,738;11,958;
+Trentino-Alto Adige;Val Gardena;80,00;83,00;3,8;3,8%;46,558;11,710;
+Trentino-Alto Adige;Madonna di Campiglio;85,00;89,00;4,7;4,7%;46,230;10,827;
+Trentino-Alto Adige;Superskirama Dolomiti Adamello-Brenta;;89,00;;-;46,140;11,000;Skipass che copre più comprensori: posizione indicativa
+Valle d'Aosta;Champorcher;36,00;36,00;0,0;0%;45,624;7,623;
+Valle d'Aosta;Pila;58,00;60,00;3,4;3,4%;45,688;7,314;
+Valle d'Aosta;La Thuile;58,00;61,00;5,2;5,2%;45,716;6,950;
+Valle d'Aosta;Monterosa Ski;60,50;62,50;3,3;3,3%;45,833;7,790;
+Valle d'Aosta;Cervinia-Valtournenche;63,00;64,00;1,6;1,6%;45,905;7,620;
+Valle d'Aosta;Courmayeur Mont Blanc;69,00;75,00;8,7;8,7%;45,797;6,969;
+Valle d'Aosta;Cervinia Zermatt;87,00;88,00;1,1;1,1%;45,936;7,630;Skipass che copre più comprensori: posizione indicativa
+Veneto;3 Valli Dolomiti/Lusia - San Pellegrino;71,00;74,00;4,2;4,2%;46,370;11,790;
+Veneto;Arabba Marmolada;75,00;75,00;0,0;0%;46,497;11,874;
+Veneto;Cortina d'Ampezzo;80,00;84,00;5,0;5,0%;46,540;12,135;
+Veneto;Dolomiti Superski;86,00;89,00;3,5;3,5%;46,380;12,050;Skipass che copre più comprensori: posizione indicativa
