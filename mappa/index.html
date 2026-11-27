@@ -119,18 +119,27 @@ Promise.all([R.loadCSV("../data/skipass.csv"),d3.json("../data/confini.geojson")
       dots.push(c);
       g.append("g").selectAll("circle").data(nodes.filter(function(n){return n.d.multi;})).join("circle").attr("class","ring").attr("cx",function(n){return n.x;}).attr("cy",function(n){return n.y;}).attr("r",r+2.5);
       g.append("g").selectAll("circle").data(nodes.filter(function(n){return n.d.p===ext[1];})).join("circle").attr("class","top").attr("cx",function(n){return n.x;}).attr("cy",function(n){return n.y;}).attr("r",function(n){return r+(n.d.multi?4.8:2.2);});
-      if(main&&!narrow){
+      var wide=main&&!narrow, zoomTop=id==="c2";
+      if(wide||zoomTop){
         var an=g.append("g").attr("class","anno").style("pointer-events","none");
-        function block(tx,ty,lines){var t=an.append("text").attr("x",tx).attr("y",ty).attr("text-anchor","middle");
-          lines.forEach(function(l,k){t.append("tspan").attr("class",k?null:"em").attr("x",tx).attr("dy",k?16:0).text(l);});}
-        var m=nodes.find(function(n){return n.d===min;}), mx=m.x+46, my=Math.min(H-26,m.y+70);
-        an.append("path").attr("d","M"+m.x+","+(m.y+r)+"L"+mx+","+(my-14));
-        block(mx,my,[min.name+", "+eur(min.p)+" €","Il meno caro"]);
-        var tn=nodes.filter(function(n){return n.d.p===ext[1];});
-        var cx=d3.mean(tn,function(n){return n.x;}), cy=Math.min(H-70,d3.max(tn,function(n){return n.y;})+92);
-        tn.forEach(function(n){var dx=cx-n.x, dy=cy-14-n.y, L=Math.hypot(dx,dy), k=(r+(n.d.multi?5.8:3.2))/L;
-          an.append("path").attr("d","M"+(n.x+dx*k)+","+(n.y+dy*k)+"L"+cx+","+(cy-14));});
-        block(cx,cy,["I più cari, "+eur(ext[1])+" €"].concat(tn.map(function(n){return short(n.d);})));
+        function note(n,tx,ty,lines){
+          var rr=n.d.p===ext[1]?r+(n.d.multi?5.8:3.2):r, ey=ty<n.y?ty+(lines.length-1)*16+7:ty-15;
+          var dx=tx-n.x, dy=ey-n.y, k=rr/Math.hypot(dx,dy);
+          an.append("path").attr("d","M"+(n.x+dx*k)+","+(n.y+dy*k)+"L"+tx+","+ey);
+          var t=an.append("text").attr("x",tx).attr("y",ty).attr("text-anchor","middle");
+          lines.forEach(function(l,i){t.append("tspan").attr("class",i<lines.length-1?"em":null).attr("x",tx).attr("dy",i?16:0).text(l);});
+        }
+        if(wide){var m=nodes.find(function(n){return n.d===min;});
+          note(m,m.x+46,Math.min(H-26,m.y+70),[min.name+", "+eur(min.p)+" €","Il meno caro"]);}
+        // spostamento dell'etichetta rispetto al cerchio: [desktop], [zoom mobile]
+        var pos={"Madonna di Campiglio":[[8,-122],[0,-118]],
+          "Superskirama Dolomiti Adamello-Brenta":[[-34,80],[-34,30]],
+          "Dolomiti Superski":[[26,110],[-14,76]]};
+        nodes.filter(function(n){return n.d.p===ext[1];}).forEach(function(n){
+          var o=(pos[n.d.name]||[[0,80],[0,60]])[wide?0:1];
+          var l=n.d.name.indexOf("Superskirama")===0?["Superskirama","Adamello-Brenta"]:[n.d.name];
+          note(n,n.x+o[0],n.y+o[1],l.concat(eur(n.d.p)+" €"));
+        });
       }
       clear();
       var delaunay=d3.Delaunay.from(nodes,function(n){return n.x;},function(n){return n.y;});
