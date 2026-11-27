@@ -33,6 +33,8 @@
 .lead,.ring{transition:opacity 180ms ease}
 .r-tip{min-width:200px;max-width:260px}
 .r-tip__row span,.r-tip__row b{white-space:nowrap}
+.top{fill:none;stroke:var(--red);stroke-width:2;pointer-events:none;transition:opacity 180ms ease}
+.sw--top{border-radius:50%;border:2px solid var(--red)}
 </style>
 </head>
 <body>
@@ -45,7 +47,7 @@
   <p class="sum" id="sum" aria-live="polite"></p>
   <div class="leg" id="leg"><b>Dal meno caro al più caro (euro)</b><i></i><div></div></div>
   <figure class="r-chart" id="chart" style="margin-top:12px"></figure>
-  <div class="r-key"><span><i class="sw sw--multi"></i>Skipass che copre più comprensori: posizione indicativa</span></div>
+  <div class="r-key"><span><i class="sw sw--top"></i><span id="topkey"></span></span><span><i class="sw sw--multi"></i>Skipass che copre più comprensori: posizione indicativa</span></div>
   <p class="r-note" id="note"></p>
   <footer class="r-foot"><span>Fonte: Altroconsumo, prezzi rilevati il 4 novembre 2026</span><span>Elaborazione Radar – QN</span></footer>
 </main>
@@ -64,13 +66,16 @@ Promise.all([R.loadCSV("../data/skipass.csv"),d3.json("../data/confini.geojson")
     return "color-mix(in srgb,var(--blue-"+(4-i)+") "+f+"%,var(--blue-"+(5-i)+"))";}
   d3.select("#leg div").selectAll("span").data([ext[0],50,65,75,ext[1]]).join("span")
     .style("left",function(v){return (v-ext[0])/(ext[1]-ext[0])*100+"%";}).text(eur);
-  d3.select("#note").text((off.length?"Non in mappa: "+off.map(function(d){return d.name+" ("+eur(d.p)+" euro), voce senza una località identificabile";}).join("; ")+". ":"")+"Il prezzo massimo, "+eur(max.p)+" euro, vale per Madonna di Campiglio, Superskirama Dolomiti Adamello-Brenta e Dolomiti Superski. Escluso l'Appennino, le cui tariffe non erano ancora pubblicate.");
+  var tops=data.filter(function(d){return d.p===ext[1];});
+  function short(d){return d.name.replace("Superskirama Dolomiti ","Superskirama ");}
+  d3.select("#topkey").text("I più cari, "+eur(ext[1])+" euro: "+tops.map(function(d){return d.name;}).join(", "));
+  d3.select("#note").text((off.length?"Non in mappa: "+off.map(function(d){return d.name+" ("+eur(d.p)+" euro), voce senza una località identificabile";}).join("; ")+". ":"")+"Escluso l'Appennino, le cui tariffe non erano ancora pubblicate.");
   var land=res[1].features.filter(function(f){return f.properties.k==="stato"&&f.properties.n!=="Italy";});
   var ita=res[1].features.filter(function(f){return f.properties.k==="regione";});
   var tip=R.tooltip(host);
   var dots=[], sel=null;
   function off_(n){return sel!==null&&n.d.reg!==sel;}
-  function clear(){dots.forEach(function(s){s.classed("is-dimmed",off_);});d3.select(host).selectAll(".lead,.ring").style("opacity",function(n){return off_(n)?.28:1;});}
+  function clear(){dots.forEach(function(s){s.classed("is-dimmed",off_);});d3.select(host).selectAll(".lead,.ring,.top").style("opacity",function(n){return off_(n)?.28:1;});}
   var regs=Array.from(new Set(all.map(function(d){return d.reg;})));
   function summary(){
     var l=all.filter(function(d){return sel===null||d.reg===sel;}), e=d3.extent(l,function(d){return d.p;});
@@ -113,16 +118,19 @@ Promise.all([R.loadCSV("../data/skipass.csv"),d3.json("../data/confini.geojson")
       R.enter(c,phase,function(s){s.attr("r",0);},function(s){s.attr("r",r);});
       dots.push(c);
       g.append("g").selectAll("circle").data(nodes.filter(function(n){return n.d.multi;})).join("circle").attr("class","ring").attr("cx",function(n){return n.x;}).attr("cy",function(n){return n.y;}).attr("r",r+2.5);
+      g.append("g").selectAll("circle").data(nodes.filter(function(n){return n.d.p===ext[1];})).join("circle").attr("class","top").attr("cx",function(n){return n.x;}).attr("cy",function(n){return n.y;}).attr("r",function(n){return r+(n.d.multi?4.8:2.2);});
       if(main&&!narrow){
-        [[min,"Il meno caro"],[max,"Tra i più cari"]].forEach(function(a){
-          var n=nodes.find(function(n){return n.d===a[0];}), top=a[0]===max;
-          var tx=top?n.x:n.x+46, ty=top?Math.max(24,n.y-100):Math.min(H-26,n.y+70);
-          var an=g.append("g").attr("class","anno").style("pointer-events","none");
-          an.append("path").attr("d","M"+n.x+","+(n.y+(top?-r:r))+"L"+tx+","+(top?ty+22:ty-14));
-          var t=an.append("text").attr("x",tx).attr("y",ty).attr("text-anchor","middle");
-          t.append("tspan").attr("class","em").text(a[0].name+", "+eur(a[0].p)+" €");
-          t.append("tspan").attr("x",tx).attr("dy",16).text(a[1]);
-        });
+        var an=g.append("g").attr("class","anno").style("pointer-events","none");
+        function block(tx,ty,lines){var t=an.append("text").attr("x",tx).attr("y",ty).attr("text-anchor","middle");
+          lines.forEach(function(l,k){t.append("tspan").attr("class",k?null:"em").attr("x",tx).attr("dy",k?16:0).text(l);});}
+        var m=nodes.find(function(n){return n.d===min;}), mx=m.x+46, my=Math.min(H-26,m.y+70);
+        an.append("path").attr("d","M"+m.x+","+(m.y+r)+"L"+mx+","+(my-14));
+        block(mx,my,[min.name+", "+eur(min.p)+" €","Il meno caro"]);
+        var tn=nodes.filter(function(n){return n.d.p===ext[1];});
+        var cx=d3.mean(tn,function(n){return n.x;}), cy=Math.min(H-70,d3.max(tn,function(n){return n.y;})+92);
+        tn.forEach(function(n){var dx=cx-n.x, dy=cy-14-n.y, L=Math.hypot(dx,dy), k=(r+(n.d.multi?5.8:3.2))/L;
+          an.append("path").attr("d","M"+(n.x+dx*k)+","+(n.y+dy*k)+"L"+cx+","+(cy-14));});
+        block(cx,cy,["I più cari, "+eur(ext[1])+" €"].concat(tn.map(function(n){return short(n.d);})));
       }
       clear();
       var delaunay=d3.Delaunay.from(nodes,function(n){return n.x;},function(n){return n.y;});
