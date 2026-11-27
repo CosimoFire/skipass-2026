@@ -138,7 +138,7 @@ Promise.all([R.loadCSV("../data/skipass.csv"),d3.json("../data/confini.geojson")
         nodes.filter(function(n){return n.d.p===ext[1];}).forEach(function(n){
           var o=(pos[n.d.name]||[[0,80],[0,60]])[wide?0:1];
           var l=n.d.name.indexOf("Superskirama")===0?["Superskirama","Adamello-Brenta"]:[n.d.name];
-          note(n,n.x+o[0],n.y+o[1],l.concat(eur(n.d.p)+" €"));
+          note(n,n.x+o[0],n.y+o[1],l.concat("Tra i più cari, "+eur(n.d.p)+" €"));
         });
       }
       clear();
